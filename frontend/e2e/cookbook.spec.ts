@@ -1,0 +1,55 @@
+import { test, expect } from '@playwright/test';
+
+test('visitor browses, registers, creates, edits and deletes a recipe', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await expect(page.locator('.recipe-card')).toHaveCount(6);
+  await page.screenshot({ path: '../artifacts/cookbook-desktop.png', fullPage: true });
+  await page.getByRole('searchbox').fill('lemon');
+  await expect(page.locator('.recipe-card')).toHaveCount(3);
+  await page.getByRole('searchbox').fill('');
+  await expect(page.locator('.recipe-card')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Sign in', exact: false }).click();
+  await page.getByRole('button', { name: 'New here? Create an account' }).click();
+  await page.getByLabel('Your name').fill('Browser Cook');
+  await page.getByLabel('Email', { exact: true }).fill(`browser-${Date.now()}@example.com`);
+  await page.getByLabel('Password', { exact: true }).fill('BrowserPassword123!');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await page.getByRole('button', { name: '＋ Add a recipe', exact: true }).click();
+  await page.getByLabel('Recipe title').fill('Browser test soup');
+  await page.getByLabel('A short description').fill('A warming soup for a browser test.');
+  await page.getByLabel('Ingredients', { exact: true }).fill('Carrots\nWater');
+  await page.getByLabel('Instructions', { exact: true }).fill('1. Boil the carrots.\n2. Blend and serve.');
+  await page.getByRole('button', { name: 'Save recipe' }).click();
+  await expect(page.getByRole('button', { name: 'View Browser test soup' })).toBeVisible();
+  await page.getByRole('button', { name: 'View Browser test soup' }).click();
+  await page.getByRole('button', { name: 'Edit recipe' }).click();
+  await page.getByLabel('Recipe title').fill('Updated browser soup');
+  await page.getByRole('button', { name: 'Save recipe' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'View Updated browser soup' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('This permanently removes it')).toBeVisible();
+  await page.getByRole('button', { name: 'Yes, delete' }).click();
+  await expect(page.locator('.recipe-card')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: false })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('mobile layout fits and demo credentials work', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('.recipe-card')).toHaveCount(6);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: '../artifacts/cookbook-mobile.png', fullPage: true });
+  await page.getByRole('button', { name: 'Sign in', exact: false }).click();
+  await page.getByLabel('Email', { exact: true }).fill('demo@recipebook.local');
+  await page.getByLabel('Password', { exact: true }).fill('RecipeBook123!');
+  await page.getByRole('dialog').getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await page.getByRole('button', { name: 'My recipes' }).click();
+  await expect(page.locator('.recipe-card')).toHaveCount(6);
+});

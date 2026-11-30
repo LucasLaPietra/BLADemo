@@ -1,0 +1,1 @@
+<Solution><Project Path="src/RecipeBook.Domain/RecipeBook.Domain.csproj" /><Project Path="src/RecipeBook.Application/RecipeBook.Application.csproj" /><Project Path="src/RecipeBook.Infrastructure/RecipeBook.Infrastructure.csproj" /><Project Path="src/RecipeBook.Api/RecipeBook.Api.csproj" /><Project Path="tests/RecipeBook.Tests/RecipeBook.Tests.csproj" /></Solution>

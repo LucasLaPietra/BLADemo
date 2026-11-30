@@ -1,0 +1,26 @@
+<a class="skip-link" href="#collection">Skip to recipes</a>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="/" aria-label="The Recipe Book home"><span class="brand-mark" aria-hidden="true">rb.</span><span>The Recipe Book<small>A LITTLE INSPIRATION, EVERY DAY</small></span></a>
+  <nav aria-label="Main navigation"><button class="nav-link" [class.active]="!store.mine()" (click)="store.mine.set(false)">All recipes</button>@if (store.user()) { <button class="nav-link" [class.active]="store.mine()" (click)="store.mine.set(true)">My recipes</button> }</nav>
+  <div class="account">@if (store.user(); as user) { <span class="user-name">Hi, {{ user.name.split(' ')[0] }}</span><button mat-stroked-button (click)="store.logout()">Sign out</button> } @else { <button mat-stroked-button (click)="signIn()">Sign in <span aria-hidden="true">↗</span></button> }</div>
+</div></header>
+<main>
+  <section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><p class="eyebrow"><span></span> FROM OUR KITCHEN TO YOURS</p><h1 id="hero-title">Good food.<br><em>Worth keeping.</em></h1><p class="hero-description">The weeknight wins. The family favorites.<br>A little home for the recipes you come back to.</p><button mat-flat-button (click)="edit()">＋ Add a recipe</button><span class="hero-note">Made to be shared.</span></div>
+    <div class="hero-art" aria-hidden="true"><div class="art-label">a pinch of inspiration</div><div class="plate"><div class="plate-rim"><span class="pasta">🍝</span><span class="herb herb-one">✦</span><span class="herb herb-two">✦</span></div></div><div class="art-note">Simple ingredients.<br>Lovely possibilities.<span>↗</span></div><div class="dot-grid">· · · ·<br>· · · ·<br>· · · ·</div></div>
+  </section>
+  <section id="collection" class="collection" aria-labelledby="collection-title">
+    <div class="section-heading"><div><p class="eyebrow">YOUR NEXT FAVORITE STARTS HERE</p><h2 id="collection-title">{{ store.mine() ? 'My recipe collection' : 'The recipe collection' }}<span class="count">{{ store.visible().length }}</span></h2></div><label class="search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search recipes or ingredients" placeholder="Find a recipe or ingredient…" [ngModel]="store.search()" (ngModelChange)="search($event)"></label></div>
+    <div class="filter-row"><div class="filters" aria-label="Filter by category"><button [class.selected]="!store.category()" [attr.aria-pressed]="!store.category()" (click)="filter('')">All recipes</button>@for (category of categories; track category) { <button [class.selected]="store.category() === category" [attr.aria-pressed]="store.category() === category" (click)="filter(category)">{{ category }}</button> }</div><span class="sort-note">A little of everything, made with love</span></div>
+    @if (store.loading()) { <mat-progress-bar mode="indeterminate" aria-label="Loading recipes"></mat-progress-bar> }
+    @if (store.error()) { <div class="error-banner" role="alert">{{ store.error() }} <button mat-button (click)="store.initialize()">Try again</button></div> }
+    <div class="recipe-grid" [attr.aria-busy]="store.loading()">
+      @for (recipe of store.visible(); track recipe.id) {
+        <article class="recipe-card"><button class="recipe-open" (click)="open(recipe)" [attr.aria-label]="'View ' + recipe.title"><div class="recipe-image" [attr.data-category]="recipe.category"><span class="category-tag">{{ recipe.category }}</span><span class="food-illustration" aria-hidden="true">{{ symbols[recipe.category] }}</span>@if (recipe.ownerId === store.user()?.id) { <span class="owned-tag">Yours</span> }</div><div class="recipe-body"><h3>{{ recipe.title }}</h3><p>{{ recipe.description }}</p><div class="recipe-meta"><span>◷ {{ recipe.prepMinutes }} min</span><span>♧ {{ recipe.servings }} servings</span><span class="card-arrow" aria-hidden="true">↗</span></div></div></button></article>
+      } @empty {
+        @if (!store.loading() && !store.error()) { <div class="empty-state"><span aria-hidden="true">✧</span><h3>A little room for something delicious.</h3><p>{{ store.search() || store.category() ? 'No recipes match just yet. Try another ingredient or category.' : 'Start your collection with a recipe you love.' }}</p><button mat-stroked-button (click)="reset()">Clear filters</button><button mat-flat-button (click)="edit()">Add a recipe</button></div> }
+      }
+    </div>
+  </section>
+  <aside class="kitchen-note"><span aria-hidden="true">✳</span><div><h3>The best recipes have a story.</h3><p>Keep yours here. A secret ingredient, a happy accident, a taste of home.</p></div><button mat-button (click)="edit()">Share a favorite ↗</button></aside>
+</main>
+<footer><span>The Recipe Book <span class="footer-dot">·</span> A little home for good food.</span><a href="/about">About the cookbook ↗</a></footer>

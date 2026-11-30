@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/TestResults/
+**/App_Data/
+*.db*
+*.user
+.vs/
+artifacts/
+src/RecipeBook.Api/wwwroot/
+frontend/playwright-report/
+frontend/test-results/
+frontend/out-tsc/

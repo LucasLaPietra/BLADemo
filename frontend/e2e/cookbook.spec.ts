@@ -17,7 +17,7 @@ test('visitor browses, registers, creates, edits and deletes a recipe', async ({
   await page.getByLabel('Password', { exact: true }).fill('BrowserPassword123!');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
-  await page.getByRole('button', { name: '＋ Add a recipe', exact: true }).click();
+  await page.getByRole('button', { name: 'Add recipe', exact: true }).click();
   await page.getByLabel('Recipe title').fill('Browser test soup');
   await page.getByLabel('A short description').fill('A warming soup for a browser test.');
   await page.getByLabel('Ingredients', { exact: true }).fill('Carrots\nWater');

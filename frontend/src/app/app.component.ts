@@ -16,7 +16,6 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly store = inject(CookbookStore); readonly categories = categories;
   private dialog = inject(MatDialog); private snack = inject(MatSnackBar); private api = inject(RecipeApi);
   private timer?: ReturnType<typeof setTimeout>;
-  readonly symbols: Record<string, string> = { Breakfast: '🥞', Lunch: '🥗', Dinner: '🍝', Dessert: '🍪', Snack: '🍇' };
   ngOnInit() { void this.store.initialize(); }
   ngOnDestroy() { clearTimeout(this.timer); }
   search(value: string) { this.store.search.set(value); clearTimeout(this.timer); this.timer = setTimeout(() => void this.store.load(), 250); }
@@ -24,13 +23,13 @@ export class AppComponent implements OnInit, OnDestroy {
   reset() { this.store.search.set(''); this.store.category.set(''); this.store.mine.set(false); void this.store.load(); }
   signIn(addAfter = false) {
     this.dialog.open(AuthDialogComponent, { width: '460px', maxWidth: '95vw' }).afterClosed().subscribe(success => {
-      if (success) { this.snack.open('Welcome to your kitchen.', 'Close', { duration: 3000 }); if (addAfter) this.edit(); }
+      if (success) { this.snack.open('Signed in.', 'Close', { duration: 3000 }); if (addAfter) this.edit(); }
     });
   }
   edit(recipe?: Recipe) {
     if (!this.store.user()) { this.signIn(true); return; }
     this.dialog.open(RecipeEditorComponent, { data: recipe ?? null, width: '660px', maxWidth: '95vw' }).afterClosed().subscribe(saved => {
-      if (saved) { void this.store.load(); this.snack.open(recipe ? 'Recipe updated.' : 'Recipe added to the cookbook.', 'Close', { duration: 3500 }); }
+      if (saved) { void this.store.load(); this.snack.open(recipe ? 'Recipe updated.' : 'Recipe added.', 'Close', { duration: 3500 }); }
     });
   }
   async open(recipe: Recipe) {

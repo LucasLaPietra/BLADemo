@@ -19,8 +19,11 @@ export class RecipeApi {
   logout() { return this.http.post<void>('/api/auth/logout', {}); }
 }
 export function errorMessage(error: unknown): string {
-  const response = error as { status?: number; error?: { title?: string; errors?: Record<string, string[]> } };
-  if (response.status === 0) return 'Cannot reach the cookbook. Check that the API is running and try again.';
+  const response = error as { status?: number; error?: { title?: string; text?: string; errors?: Record<string, string[]> } };
+  if (response.status === 200 && /<!doctype html|<html/i.test(response.error?.text ?? ''))
+    return 'Received a web page instead of API data. Restart the Angular development server to load the development proxy configuration.';
+  if (response.status === 0 || response.status === 502 || response.status === 504)
+    return 'Cannot reach the API. Check that the API is running on port 5080 and try again.';
   if (response.status === 429) return 'Too many attempts. Please wait a minute and try again.';
   if (response.status === 401) return 'Please check your credentials or sign in again.';
   if (response.error?.errors) return Object.values(response.error.errors).flat().join(' ');

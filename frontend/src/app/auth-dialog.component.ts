@@ -11,9 +11,11 @@ import { CookbookStore } from './cookbook-store';
 @Component({
   selector: 'app-auth-dialog', imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   template: `
-    <h2 mat-dialog-title>{{ registering() ? 'A place for your favorites' : 'Welcome to your kitchen' }}</h2>
+    <h2 mat-dialog-title>{{ registering() ? 'Create account' : 'Sign in' }}</h2>
     <mat-dialog-content>
-      <p>{{ registering() ? 'Create an account and start your collection.' : 'Sign in to add, edit, and keep your recipes.' }}</p>
+      @if (!registering()) {
+        <button mat-stroked-button type="button" (click)="fillDemoAccount()" [disabled]="busy()">Use demo account</button>
+      }
       <form id="auth-form" [formGroup]="form" (ngSubmit)="submit()" class="form-stack">
         @if (registering()) { <mat-form-field appearance="outline"><mat-label>Your name</mat-label><input matInput formControlName="name" autocomplete="name" maxlength="80"></mat-form-field> }
         <mat-form-field appearance="outline"><mat-label>Email</mat-label><input matInput type="email" formControlName="email" autocomplete="email"><mat-error>Enter a valid email.</mat-error></mat-form-field>
@@ -29,6 +31,10 @@ export class AuthDialogComponent {
   private api = inject(RecipeApi); private store = inject(CookbookStore); private ref = inject(MatDialogRef<AuthDialogComponent>);
   readonly registering = signal(false); readonly busy = signal(false); readonly error = signal('');
   readonly form = inject(FormBuilder).nonNullable.group({ name: [''], email: ['', [Validators.required, Validators.email]], password: ['', Validators.required] });
+  fillDemoAccount() {
+    this.form.patchValue({ email: 'demo@recipebook.local', password: 'RecipeBook123!' });
+    this.error.set('');
+  }
   toggle() {
     this.registering.update(v => !v); this.error.set('');
     this.form.controls.name.setValidators(this.registering() ? [Validators.required, Validators.maxLength(80)] : []);

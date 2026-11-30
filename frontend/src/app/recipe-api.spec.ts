@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { RecipeApi } from './recipe-api';
+import { RecipeApi, errorMessage } from './recipe-api';
 
 describe('RecipeApi', () => {
   let api: RecipeApi;
@@ -30,5 +30,18 @@ describe('RecipeApi', () => {
     const remove = http.expectOne('/api/recipes/recipe-id');
     expect(remove.request.method).toBe('DELETE');
     remove.flush(null);
+  });
+});
+
+describe('API error messages', () => {
+  it('identifies HTML returned instead of API JSON', () => {
+    expect(errorMessage({ status: 200, error: { text: '<!doctype html><html><app-root></app-root></html>' } }))
+      .toContain('development proxy');
+  });
+  it('explains an unavailable proxy target', () => {
+    expect(errorMessage({ status: 504, error: '' })).toContain('API is running');
+  });
+  it('preserves server validation messages', () => {
+    expect(errorMessage({ status: 400, error: { title: 'Title is required.' } })).toBe('Title is required.');
   });
 });

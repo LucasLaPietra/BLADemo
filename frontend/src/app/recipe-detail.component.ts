@@ -11,8 +11,8 @@ import { Recipe, RecipeApi, errorMessage } from './recipe-api';
     <mat-dialog-content>
       <div class="detail-meta">{{ data.recipe.category }} · {{ data.recipe.prepMinutes }} min · {{ data.recipe.servings }} servings</div>
       <p class="detail-description">{{ data.recipe.description }}</p>
-      <h3>What you'll need</h3><ul class="ingredients">@for (line of lines(data.recipe.ingredients); track $index) { <li>{{ line }}</li> }</ul>
-      <h3>Let's make it</h3><ol class="instructions">@for (line of lines(data.recipe.instructions); track $index) { <li>{{ stripNumber(line) }}</li> }</ol>
+      <h3>Ingredients</h3><ul class="ingredients">@for (line of lines(data.recipe.ingredients); track $index) { <li>{{ line }}</li> }</ul>
+      <h3>Instructions</h3><ol class="instructions">@for (line of lines(data.recipe.instructions); track $index) { <li>{{ stripNumber(line) }}</li> }</ol>
       @if (confirming()) { <div class="delete-confirm" role="alert"><strong>Delete this recipe?</strong><p>This permanently removes it from the cookbook.</p><button mat-button (click)="confirming.set(false)" [disabled]="busy()">Keep recipe</button><button mat-flat-button (click)="remove()" [disabled]="busy()">{{ busy() ? 'Deleting…' : 'Yes, delete' }}</button></div> }
       @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     </mat-dialog-content>

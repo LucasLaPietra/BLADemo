@@ -11,16 +11,16 @@ import { Recipe, RecipeApi, categories, errorMessage } from './recipe-api';
 @Component({
   selector: 'app-recipe-editor', imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatButtonModule],
   template: `
-    <h2 mat-dialog-title>{{ recipe ? 'Make it your own' : 'Something worth keeping' }}</h2>
-    <mat-dialog-content><p>{{ recipe ? 'A little tweak can make a great recipe even better.' : 'Add a recipe to the shared cookbook.' }}</p>
+    <h2 mat-dialog-title>{{ recipe ? 'Edit recipe' : 'Add recipe' }}</h2>
+    <mat-dialog-content>
       <form id="recipe-form" class="form-stack" [formGroup]="form" (ngSubmit)="save()">
         <mat-form-field appearance="outline"><mat-label>Recipe title</mat-label><input matInput formControlName="title" maxlength="100"><mat-error>A title is required.</mat-error></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>A short description</mat-label><textarea matInput formControlName="description" maxlength="500" rows="2"></textarea><mat-error>A description is required.</mat-error></mat-form-field>
         <div class="form-row"><mat-form-field appearance="outline"><mat-label>Category</mat-label><mat-select formControlName="category">@for (category of categories; track category) { <mat-option [value]="category">{{ category }}</mat-option> }</mat-select></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>Minutes</mat-label><input matInput type="number" formControlName="prepMinutes" min="1" max="1440"><mat-error>Use 1–1440.</mat-error></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>Servings</mat-label><input matInput type="number" formControlName="servings" min="1" max="100"><mat-error>Use 1–100.</mat-error></mat-form-field></div>
-        <mat-form-field appearance="outline"><mat-label>Ingredients</mat-label><textarea matInput formControlName="ingredients" rows="5" maxlength="5000"></textarea><mat-hint>One ingredient per line</mat-hint><mat-error>Add at least one ingredient.</mat-error></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Instructions</mat-label><textarea matInput formControlName="instructions" rows="6" maxlength="10000"></textarea><mat-hint>One step per line</mat-hint><mat-error>Add cooking instructions.</mat-error></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Ingredients</mat-label><textarea matInput formControlName="ingredients" rows="3" maxlength="5000"></textarea><mat-hint>One ingredient per line</mat-hint><mat-error>Add at least one ingredient.</mat-error></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Instructions</mat-label><textarea matInput formControlName="instructions" rows="4" maxlength="10000"></textarea><mat-hint>One step per line</mat-hint><mat-error>Add cooking instructions.</mat-error></mat-form-field>
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
       </form>
     </mat-dialog-content>

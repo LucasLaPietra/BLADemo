@@ -57,8 +57,7 @@ npx.cmd playwright test
 
 The browser suite needs Google Chrome installed; `playwright.config.ts` uses the `chrome` channel. It launches a real ASP.NET server on port 5085, serves the built Angular app, and uses a unique SQLite database under `artifacts/`. Run the backend tests/build and Angular build first. The server shuts down when the suite ends. Browser tests cover registration, login, CRUD, reload persistence, logout, seeded login, and a 390px mobile layout. They save screenshots in `artifacts/`. No real user account or production data is touched.
 
-Backend tests use xUnit, fakes for application/controller units, real SQLite for persistence constraints, and WebApplicationFactory for full HTTP contracts. Frontend tests use Vitest, Angular TestBed, and HttpTestingController. See [TDD.md](TDD.md) for the red/green development record and test scope.
-
+Backend tests use xUnit, fakes for application/controller units, real SQLite for persistence constraints, and WebApplicationFactory for full HTTP contracts. Frontend tests use Vitest, Angular TestBed, and HttpTestingController.
 ## Build a single-server distribution
 
 ```powershell
@@ -116,7 +115,6 @@ For direct API clients, preserve cookies, GET `/api/auth/csrf`, and send its `to
 ## Submission documents
 
 - [USERSTORY.md](USERSTORY.md): informal story and acceptance criteria.
-- [TDD.md](TDD.md): observed red/green steps and verification results.
 
 ```text
 src/RecipeBook.Domain          Entities and business invariants
@@ -127,3 +125,9 @@ tests/RecipeBook.Tests         Unit, SQLite, and HTTP integration tests
 frontend/src/app               Angular components, API service, signal store
 frontend/e2e                   Real-browser acceptance tests
 ```
+
+## AI Prompt test
+
+For the second part of the exercize, **Generative AI tools**, there is a file inside the AIPromptTest folder called [Prompt.txt](AIPromptTest/Prompt.txt).
+There you can check the complete prompt, written using **spec driven prompting** and a variant of **RISEN** prompting framework.
+You can check the output of this prompts inside of the Output folder.

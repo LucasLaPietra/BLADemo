@@ -4,6 +4,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using RecipeBook.Application;
 
 namespace RecipeBook.Tests;
 
@@ -28,6 +30,19 @@ public sealed class TestHost : WebApplicationFactory<Program>
 
 public class ApiTests
 {
+    [Fact]
+    public void Dependency_injection_shares_repositories_within_a_unit_of_work_only()
+    {
+        using var host = new TestHost();
+        using var first = host.Services.CreateScope();
+        using var second = host.Services.CreateScope();
+        var work = first.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        Assert.Same(work.Recipes, first.ServiceProvider.GetRequiredService<IRecipeRepository>());
+        Assert.Same(work.Users, first.ServiceProvider.GetRequiredService<IUserRepository>());
+        Assert.Same(work, first.ServiceProvider.GetRequiredService<IUnitOfWork>());
+        Assert.NotSame(work, second.ServiceProvider.GetRequiredService<IUnitOfWork>());
+    }
+
     private static async Task Csrf(HttpClient client)
     {
         var token = await client.GetFromJsonAsync<JsonElement>("/api/auth/csrf");

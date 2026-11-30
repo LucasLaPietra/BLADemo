@@ -7,7 +7,7 @@ using RecipeBook.Domain;
 namespace RecipeBook.Api.Controllers;
 
 [ApiController, Route("api/recipes")]
-public sealed class RecipesController(RecipeService service) : ControllerBase
+public sealed class RecipesController(RecipeService service, ILogger<RecipesController> logger) : ControllerBase
 {
     private Guid OwnerId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     [HttpGet]
@@ -18,10 +18,21 @@ public sealed class RecipesController(RecipeService service) : ControllerBase
     public async Task<IActionResult> Create(RecipeInput input)
     {
         var recipe = await service.Create(OwnerId, input);
+        logger.LogInformation("Recipe {RecipeId} created by user {UserId}", recipe.Id, OwnerId);
         return CreatedAtAction(nameof(Get), new { id = recipe.Id }, recipe);
     }
     [HttpPut("{id:guid}"), Authorize, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(Guid id, RecipeInput input) => Ok(await service.Update(id, OwnerId, input));
+    public async Task<IActionResult> Update(Guid id, RecipeInput input)
+    {
+        var recipe = await service.Update(id, OwnerId, input);
+        logger.LogInformation("Recipe {RecipeId} updated by user {UserId}", id, OwnerId);
+        return Ok(recipe);
+    }
     [HttpDelete("{id:guid}"), Authorize, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(Guid id) { await service.Delete(id, OwnerId); return NoContent(); }
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        await service.Delete(id, OwnerId);
+        logger.LogInformation("Recipe {RecipeId} deleted by user {UserId}", id, OwnerId);
+        return NoContent();
+    }
 }

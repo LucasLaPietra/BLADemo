@@ -10,7 +10,8 @@ public class AuthTests
     public async Task Registration_normalizes_email_and_login_verifies_password()
     {
         var users = new MemoryUsers();
-        var service = new AuthService(users, new PasswordService());
+        var unitOfWork = new TestUnitOfWork(users: users);
+        var service = new AuthService(unitOfWork, new PasswordService());
         var user = await service.Register(new("  Cook  ", " COOK@example.com ", "MyPassword123!"));
         Assert.Equal("Cook", user.Name);
         Assert.Equal("cook@example.com", user.Email);
@@ -20,6 +21,7 @@ public class AuthTests
         await Assert.ThrowsAsync<CredentialsException>(() => service.Login(new(user.Email, "incorrect")));
         await Assert.ThrowsAsync<CredentialsException>(() => service.Login(new("missing@example.com", "incorrect")));
         await Assert.ThrowsAsync<CredentialsException>(() => service.Me(Guid.NewGuid()));
+        Assert.Equal(1, unitOfWork.Commits);
     }
     [Theory]
     [InlineData("", "a@b.com", "LongPassword123!")]
@@ -28,8 +30,10 @@ public class AuthTests
     public async Task Invalid_registration_does_not_write_user(string name, string email, string password)
     {
         var users = new MemoryUsers();
-        await Assert.ThrowsAsync<RuleException>(() => new AuthService(users, new PasswordService()).Register(new(name, email, password)));
+        var unitOfWork = new TestUnitOfWork(users: users);
+        await Assert.ThrowsAsync<RuleException>(() => new AuthService(unitOfWork, new PasswordService()).Register(new(name, email, password)));
         Assert.Null(users.Stored);
+        Assert.Equal(0, unitOfWork.Commits);
     }
     private sealed class MemoryUsers : IUserRepository
     {

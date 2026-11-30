@@ -4,6 +4,7 @@ using RecipeBook.Api.Controllers;
 using RecipeBook.Application;
 using RecipeBook.Domain;
 using System.Security.Claims;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace RecipeBook.Tests;
 
@@ -13,7 +14,7 @@ public class ControllerTests
     public async Task Recipe_controller_translates_use_case_results_to_http_results()
     {
         var repository = new FakeRepository();
-        var controller = new RecipesController(new RecipeService(repository));
+        var controller = new RecipesController(new RecipeService(new TestUnitOfWork(repository)), NullLogger<RecipesController>.Instance);
         var owner = Guid.NewGuid();
         controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext
         { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, owner.ToString())], "test")) } };
@@ -36,6 +37,5 @@ public class ControllerTests
         public Task Delete(Recipe recipe) { Stored = null; return Task.CompletedTask; }
         public Task<Recipe?> Get(Guid id) => Task.FromResult(Stored?.Id == id ? Stored : null);
         public Task<IReadOnlyList<Recipe>> List(string? search, string? category) => Task.FromResult<IReadOnlyList<Recipe>>(Stored is null ? [] : [Stored]);
-        public Task Save() => Task.CompletedTask;
     }
 }

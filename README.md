@@ -116,8 +116,6 @@ For direct API clients, preserve cookies, GET `/api/auth/csrf`, and send its `to
 ## Submission documents
 
 - [USERSTORY.md](USERSTORY.md): informal story and acceptance criteria.
-- [DESIGN_CHOICES.md](DESIGN_CHOICES.md): architecture, data, security, UX, testing decisions, and tradeoffs.
-- [PRESENTATION.md](PRESENTATION.md): slide-style presentation with the user story and demo sequence.
 - [TDD.md](TDD.md): observed red/green steps and verification results.
 
 ```text

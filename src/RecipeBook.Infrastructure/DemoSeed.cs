@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using RecipeBook.Application;
 using RecipeBook.Domain;
 
@@ -6,11 +5,11 @@ namespace RecipeBook.Infrastructure;
 
 public static class DemoSeed
 {
-    public static async Task Run(RecipeDbContext db, IPasswordService passwords)
+    public static async Task Run(IUnitOfWork unitOfWork, IPasswordService passwords)
     {
-        if (await db.Users.AnyAsync(u => u.Email == "demo@recipebook.local")) return;
+        if (await unitOfWork.Users.FindByEmail("demo@recipebook.local") is not null) return;
         var user = User.Create("Alex Morgan", "demo@recipebook.local", passwords.Hash("RecipeBook123!"));
-        db.Users.Add(user);
+        await unitOfWork.Users.Add(user);
         RecipeInput[] recipes = [
             new("Lemon & basil pasta", "A little sunshine in a bowl. Silky lemon sauce, fresh basil, and a generous snowfall of parmesan.", "250 g spaghetti\n1 lemon, zest and juice\n40 g parmesan\n2 tbsp olive oil\nA handful of fresh basil\nSalt and black pepper", "1. Cook spaghetti in well-salted water until al dente. Reserve a mug of cooking water.\n2. Warm olive oil and lemon zest in a pan. Add pasta and a splash of its water.\n3. Toss with lemon juice and parmesan until glossy. Finish with basil and black pepper.", "Dinner", 20, 2),
             new("Slow Sunday pancakes", "Golden edges, fluffy middles, and absolutely no reason to rush. Best shared over a second cup of coffee.", "150 g flour\n1 tbsp sugar\n1 tsp baking powder\n1 egg\n180 ml milk\n1 tbsp melted butter\nBerries and maple syrup", "1. Whisk flour, sugar, and baking powder.\n2. Stir in egg, milk, and melted butter until just combined. Rest for 5 minutes.\n3. Cook small ladles of batter in a warm buttered pan. Flip when bubbles appear.\n4. Serve with berries and maple syrup.", "Breakfast", 25, 3),
@@ -19,7 +18,8 @@ public static class DemoSeed
             new("Avocado garden toast", "A crisp slice, a creamy avocado, and whatever fresh herbs are on the windowsill.", "2 slices sourdough\n1 ripe avocado\n6 cherry tomatoes\n1 tsp lemon juice\nFresh herbs\nSalt and chili flakes", "1. Toast the sourdough.\n2. Mash avocado with lemon juice and salt.\n3. Spread over toast. Top with halved tomatoes, herbs, and chili flakes.", "Breakfast", 10, 2),
             new("Honey yogurt & berries", "An everyday treat with juicy berries, toasted oats, and a golden ribbon of honey.", "300 g Greek yogurt\n150 g mixed berries\n3 tbsp rolled oats\n2 tsp honey", "1. Toast oats in a dry pan until fragrant. Let cool.\n2. Spoon yogurt into bowls and top with berries.\n3. Scatter with oats and drizzle with honey.", "Snack", 5, 2)
         ];
-        db.Recipes.AddRange(recipes.Select(r => Recipe.Create(user.Id, r)));
-        await db.SaveChangesAsync();
+        foreach (var input in recipes)
+            await unitOfWork.Recipes.Add(Recipe.Create(user.Id, input));
+        await unitOfWork.SaveChangesAsync();
     }
 }

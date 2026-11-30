@@ -38,16 +38,29 @@ public class RecipeTests
     public async Task Service_enforces_ownership_and_missing_records()
     {
         var repository = new MemoryRecipes();
-        var service = new RecipeService(repository);
+        var unitOfWork = new TestUnitOfWork(repository);
+        var service = new RecipeService(unitOfWork);
         var owner = Guid.NewGuid();
         var recipe = await service.Create(owner, Valid);
+        Assert.Equal(1, unitOfWork.Commits);
         await Assert.ThrowsAsync<ForbiddenException>(() => service.Update(recipe.Id, Guid.NewGuid(), Valid));
         await Assert.ThrowsAsync<ForbiddenException>(() => service.Delete(recipe.Id, Guid.NewGuid()));
         await Assert.ThrowsAsync<MissingException>(() => service.Get(Guid.NewGuid()));
+        await Assert.ThrowsAsync<RuleException>(() => service.Update(recipe.Id, owner, Valid with { Title = "" }));
+        Assert.Equal(1, unitOfWork.Commits);
         await service.Update(recipe.Id, owner, Valid with { Title = "New title" });
         Assert.Equal("New title", (await service.Get(recipe.Id)).Title);
         await service.Delete(recipe.Id, owner);
         Assert.Empty(await service.List(null, null));
+        Assert.Equal(3, unitOfWork.Commits);
+    }
+
+    [Fact]
+    public async Task Service_propagates_commit_failures()
+    {
+        var unitOfWork = new TestUnitOfWork(new MemoryRecipes()) { CommitFailure = new InvalidOperationException("Database unavailable") };
+        await Assert.ThrowsAsync<InvalidOperationException>(() => new RecipeService(unitOfWork).Create(Guid.NewGuid(), Valid));
+        Assert.Equal(0, unitOfWork.Commits);
     }
 
     private sealed class MemoryRecipes : IRecipeRepository
@@ -56,7 +69,6 @@ public class RecipeTests
         public Task<IReadOnlyList<Recipe>> List(string? search, string? category) => Task.FromResult<IReadOnlyList<Recipe>>(items.ToList());
         public Task<Recipe?> Get(Guid id) => Task.FromResult(items.SingleOrDefault(r => r.Id == id));
         public Task Add(Recipe recipe) { items.Add(recipe); return Task.CompletedTask; }
-        public Task Save() => Task.CompletedTask;
         public Task Delete(Recipe recipe) { items.Remove(recipe); return Task.CompletedTask; }
     }
 }

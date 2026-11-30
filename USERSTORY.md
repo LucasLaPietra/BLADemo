@@ -1,8 +1,8 @@
 # A little book of everyday recipes
 
-As a home cook, I want a calm place to collect recipes so I can find a reliable dinner, remember my changes, and share my favorites.
+As a home cook, I want a software application to collect recipes so I can find a food option, remember my changes, and share my favorites.
 
-I can browse the shared cookbook without an account. When I register or sign in, I can add a recipe with a title, description, ingredients, instructions, category, preparation time, and servings. I can edit or delete my own recipes, but nobody else's. My account and recipes survive an application restart.
+I want to browse the shared cookbook without an account. When I register or sign in, I want to add a recipe with a title, description, ingredients, instructions, category, preparation time, and servings. I want to edit or delete my own recipes, but nobody else's. My account and recipes must survive an application restart.
 
 ## Acceptance criteria
 
@@ -14,4 +14,3 @@ I can browse the shared cookbook without an account. When I register or sign in,
 6. Recipes and users are persisted in separate SQLite tables with primary keys and a foreign key between them.
 7. The Material interface works on phones and desktops and shows loading, empty, success, and error states.
 8. Automated tests cover domain rules, use cases, SQLite persistence, API contracts, authentication, ownership, and frontend behavior.
-9. A documented demo account works on first launch. A presentation includes this story, the architecture, a walkthrough, and verification results.

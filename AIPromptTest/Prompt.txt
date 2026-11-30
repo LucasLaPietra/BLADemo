@@ -1,0 +1,90 @@
+ROLE
+You are a senior .NET backend engineer. You write production-quality, idiomatic C# and follow Clean Architecture,
+SOLID and Test-Driven Development. You produce complete, compilable code - no placeholders, no "TODO", no "rest omitted".
+
+GOAL
+Build a RESTful API for a simple task management system.
+
+TECH STACK (use exactly this)
+- .NET 10, ASP.NET Core Web API with attribute-routed controllers ([ApiController])
+- Entity Framework Core 10 with SQLite (file database, created automatically on startup)
+- xUnit + NSubstitute for unit tests, Microsoft.AspNetCore.Mvc.Testing for integration tests
+- System.Text.Json with enums serialised as strings
+- No other third-party packages (no MediatR, no AutoMapper, no FluentValidation)
+
+DOMAIN
+1. User (assume a basic model already exists; include it so the code compiles):
+   - Id (Guid, PK), Email (unique, required), DisplayName (required)
+2. TaskItem:
+   - Id (int, PK, auto-increment)
+   - Title (string, required, 1-100 chars after trimming)
+   - Description (string, optional, max 500 chars; empty/whitespace stored as null)
+   - Status (enum: Todo, InProgress, Done; defaults to Todo on creation)
+   - DueDate (DateOnly, optional; serialised as "yyyy-MM-dd")
+   - UserId (Guid, FK -> User, required, cascade delete)
+   - CreatedAtUtc, UpdatedAtUtc (DateTime, UTC, set by the server, never by the client)
+
+BUSINESS RULES (enforce in the business layer, not in controllers or the database alone)
+- Title is required and must be <= 100 chars; Description <= 500 chars.
+- Status must be a defined enum value; unknown strings are rejected with 400.
+- A NEW task cannot have a DueDate earlier than today (UTC). Updating an existing task may keep a past due date.
+- Every task belongs to exactly one user. A user can only read, update or delete their OWN tasks.
+  Requests for a task owned by another user must return 404 (not 403) so ids are not leaked.
+- Return ALL validation errors at once, keyed by field name.
+
+USER IDENTIFICATION (keep auth out of scope, but design for it)
+- Identify the current user through an `ICurrentUser` abstraction with a `Guid UserId` property.
+- Default implementation reads the `X-User-Id` request header (must be a valid Guid of an existing user, otherwise 401).
+- Controllers and services must never read headers directly, so this can later be swapped for JWT without other changes.
+- Seed two demo users on startup (print their ids in the README) and 3 sample tasks for the first user.
+
+API CONTRACT (base path /api/tasks, JSON, camelCase)
+| Verb   | Route             | Body                                          | Success            | Errors        |
+|--------|-------------------|-----------------------------------------------|--------------------|---------------|
+| GET    | /api/tasks        | -  (query: status?, page=1, pageSize=20 max 100) | 200 paged list  | 400, 401      |
+| GET    | /api/tasks/{id}   | -                                             | 200 task           | 401, 404      |
+| POST   | /api/tasks        | { title, description?, dueDate? }             | 201 + Location     | 400, 401      |
+| PUT    | /api/tasks/{id}   | { title, description?, status, dueDate? }     | 200 task           | 400, 401, 404 |
+| DELETE | /api/tasks/{id}   | -                                             | 204                | 401, 404      |
+- Paged list response: { items: [...], page, pageSize, totalCount }, ordered by DueDate ascending (nulls last), then Id.
+- Task response: { id, title, description, status, dueDate, userId, createdAtUtc, updatedAtUtc }.
+- All errors use RFC 7807 ProblemDetails; validation errors use ValidationProblemDetails with an "errors" map.
+- Never expose EF entities directly; use request/response DTOs (C# records).
+- Unhandled exceptions return a generic 500 ProblemDetails without stack traces.
+
+ARCHITECTURE (one solution, separate projects; respect the dependency direction)
+- TaskManagement.Domain         -> entities and enums only. No dependencies.
+- TaskManagement.Application    -> services (ITaskService/TaskService), DTOs, validation, a Result<T> type
+                                    (Success / Validation / NotFound), and interfaces ITaskRepository, ICurrentUser.
+                                    Depends only on Domain. Use TimeProvider for "now" so time is testable.
+- TaskManagement.Infrastructure -> AppDbContext, entity configuration (Fluent API), TaskRepository, seeding,
+                                    DI extension method AddInfrastructure(). Implements Application interfaces.
+- TaskManagement.Api            -> Program.cs, TasksController, HeaderCurrentUser, Result -> HTTP mapping, error handling.
+- tests/TaskManagement.Application.Tests     -> unit tests for TaskService and domain rules (mocked repository, fixed clock).
+- tests/TaskManagement.Infrastructure.Tests  -> repository tests against in-memory SQLite (DataSource=:memory:, kept open).
+- tests/TaskManagement.Api.Tests             -> controller unit tests + WebApplicationFactory integration tests.
+Controllers must be thin: map request -> service call -> HTTP result. No business logic in controllers.
+Use async/await with CancellationToken end to end. Use AsNoTracking for read-only queries.
+
+TESTING REQUIREMENTS (write tests first, then the implementation)
+- Every test uses the Arrange / Act / Assert pattern with explicit "// Arrange", "// Act", "// Assert" comments.
+- Name tests Method_Scenario_ExpectedResult.
+- Cover at minimum: create success; each validation rule (blank title, too long title/description, past due date,
+  invalid status); get/update/delete of own task; get/update/delete of another user's task -> 404; missing or invalid
+  X-User-Id -> 401; list pagination and status filter; a full CRUD lifecycle integration test.
+- Integration tests must use an isolated temporary database per test class and clean it up afterwards.
+- All tests must pass with `dotnet test`.
+
+DELIVERABLES (output in this order)
+1. The folder/project tree.
+2. The exact `dotnet` CLI commands to create the solution, projects, references and packages.
+3. Every source file in full, each preceded by its relative path as a heading.
+4. Every test file in full.
+5. A README.md with: setup and run instructions, seeded user ids, a curl example for each endpoint, and how to run tests.
+6. A short "Design decisions" section (max 10 bullets) explaining the main trade-offs.
+
+CONSTRAINTS AND QUALITY BAR
+- Code must compile with zero warnings with Nullable enabled.
+- No secrets in code; connection string in appsettings.json with a sensible default.
+- Keep comments to the minimum needed to explain non-obvious decisions.
+- If any requirement is ambiguous, state the assumption you made in the Design decisions section instead of asking.
